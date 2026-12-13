@@ -9,12 +9,17 @@ const notificationSchema = new Schema({
   },
   recipient_id: { type: Schema.Types.ObjectId, ref: 'User', required: true },
   sender_id: { type: Schema.Types.ObjectId, ref: 'User', required: true },
-  type: { type: String, enum: ['new_comment', 'follow_request', 'follow_accepted'], required: true },
-  // A comment ID for new_comment, otherwise a Follow document ID.
+  // Question 5 - Comment and reply targets
+  post: { type: Schema.Types.ObjectId, ref: 'Post' },
+  type: { type: String, enum: ['new_comment', 'new_reply', 'follow_request', 'follow_accepted'], required: true },
+  // Comment or reply ID for discussions, Follow ID for follow events.
   target_id: { type: Schema.Types.ObjectId, required: true },
   is_read: { type: Boolean, default: false, required: true },
   created_at: { type: Date, default: Date.now, required: true },
 }, { collection: 'notifications', autoCreate: true, autoIndex: true, versionKey: false });
 
 notificationSchema.index({ recipient_id: 1, created_at: -1 });
+notificationSchema.index({ recipient_id: 1, is_read: 1 });
+notificationSchema.index({ target_id: 1 });
+notificationSchema.index({ post: 1 });
 export const Notification = model('Notification', notificationSchema);

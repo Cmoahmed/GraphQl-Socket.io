@@ -1,0 +1,17 @@
+ docs/ASSIGNMENT2_QUESTION_MAP.md                   |   18 [32m+[m
+ docs/ASSIGNMENT2_TESTING.md                        |   40 [32m+[m
+ postman/Assignment2_Local.postman_environment.json |  126 [32m++[m
+ ...ignment2_Posts_Comments.postman_collection.json | 2158 [32m++++++++++++++++++++[m
+ .../SocialApp_Assignment.postman_collection.json   | 2149 [32m+++++++++++++++++++[m
+ postman/run-and-save.mjs                           |    2 [32m+[m[31m-[m
+ src/app.ts                                         |    4 [32m+[m
+ src/models/comment.ts                              |   12 [32m+[m
+ src/models/post.ts                                 |   12 [32m+[m
+ src/modules/comments/routes.ts                     |   36 [32m+[m
+ src/modules/comments/service.ts                    |   59 [32m+[m
+ src/modules/posts/routes.ts                        |   34 [32m+[m
+ src/modules/posts/service.ts                       |   57 [32m+[m
+ src/server.ts                                      |    4 [32m+[m[31m-[m
+ tests/assignment2.test.ts                          |  247 [32m+++[m
+ tests/validate-artifacts.mjs                       |   26 [32m+[m[31m-[m
+ 16 files changed, 4980 insertions(+), 4 deletions(-)

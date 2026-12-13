@@ -75,3 +75,23 @@ const assignment3Map = readFileSync('docs/ASSIGNMENT3_COURSE_AUDIT.md', 'utf8');
 assert.deepEqual([...assignment3Map.matchAll(/^\| (\d+) \|.*\.mkv`/gm)].map(match => Number(match[1])),
   Array.from({ length: 59 }, (_, index) => index + 1));
 console.log('Validated all 59 Assignment 3 question references.');
+
+// Question 1 - GraphQL collection and local socket test page
+const social = JSON.parse(readFileSync('postman/Social-App.postman_collection.json', 'utf8'));
+const local = JSON.parse(readFileSync('postman/Local.postman_environment.json', 'utf8'));
+assert.equal(social.info.schema, collection.info.schema);
+assert.equal(social.item.length, 9);
+const variables = new Map(local.values.map(v => [v.key, v.value]));
+for (const [key, value] of variables) {
+  if (!['baseUrl', 'graphqlUrl'].includes(key)) assert.equal(value, '');
+}
+const socialRequests = social.item.flatMap(folder => folder.item);
+assert.equal(socialRequests.length, 57);
+for (const { request, event } of socialRequests) {
+  for (const [, key] of JSON.stringify(request).matchAll(/\{\{(\w+)\}\}/g)) assert.ok(variables.has(key), key);
+  if (request.body) JSON.parse(request.body.raw);
+  for (const { script } of event) new Script(script.exec.join('\n'));
+}
+const page = readFileSync('postman/chat.html', 'utf8');
+new Script(page.match(/<script>([\s\S]+?)<\/script>/)[1]);
+console.log('Validated 57 social requests, 9 folders, local variables and chat script syntax.');

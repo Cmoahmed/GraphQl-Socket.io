@@ -1,5 +1,7 @@
 # Social App backend
 
+For the GraphQL and Socket.IO assignment, start with the [Windows testing guide](ASSIGNMENT_TESTING_GUIDE.md), [Socket.IO lab](postman/SOCKET_TESTING.md) and [verification checklist](ASSIGNMENT_CHECKLIST.md). Run `npm.cmd test` and `npm.cmd run postman:social` for isolated checks.
+
 TypeScript, Express 5 and MongoDB backend for registration and email verification, password login, rotating refresh sessions, password reset, Google sign-in, profiles, follow requests, search and privacy settings. Course examples accompany the backend; the [question map](docs/QUESTION_MAP.md) links all 43 assignment questions to implementation.
 
 ## Local setup
@@ -30,7 +32,7 @@ npm run build
 npm start
 ```
 
-Health endpoint: http://localhost:3000/api/health. API responses use `{ success: true, data: ... }` or `{ success: false, error: { message: ... } }`.
+Check `/api/health` on the printed URL. Development uses port 3001 if 3000 is busy. The new GraphQL Postman environment and chat page target 3001. Match the printed port in all clients and any OAuth redirect settings. REST responses use `{ success: true, data: ... }` or `{ success: false, error: { message: ... } }`.
 
 ## Checks and Postman
 

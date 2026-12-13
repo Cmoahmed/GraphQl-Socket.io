@@ -1,31 +1,44 @@
 import { AppError } from '../../errors/app-error.js';
 import { Comment } from '../../models/comment.js';
+import { Notification } from '../../models/notification.js';
 import { getPost, requirePost } from '../posts/service.js';
 
-async function requireComment(commentId: string) {
-  const comment = await Comment.findById(commentId);
+const active = { deleting: { $ne: true } };
+async function requireComment(commentId: string, allowRetry = false) {
+  const comment = await Comment.findOne({ _id: commentId, ...(allowRetry ? {} : active) });
   if (!comment) throw new AppError(404, 'Comment not found');
   return comment;
 }
 
 // Assignment 2 - Question 6: Create Comment
-export async function createComment(author: string, postId: string, content: string) {
-  await getPost(author, postId);
-  const comment = await Comment.create({ author, post: postId, content });
+// Question 4 - Create comment or reply
+export async function createComment(author: string, postId: string, content: string, parentId?: string) {
+  const post = await getPost(author, postId);
+  const parent = parentId ? await requireComment(parentId) : null;
+  if (parent && !parent.post.equals(post._id)) throw new AppError(400, 'Parent belongs to another post');
+  const comment = await Comment.create({ author, post: postId, content, parent: parentId });
   // If post cleanup raced with the insert, remove the late comment.
   try {
+    // Question 5 - Notify only the direct owner
+    const recipient = parent?.author ?? post.author;
+    if (!recipient.equals(author)) await Notification.create({
+      recipient_id: recipient, sender_id: author, post: postId, target_id: comment._id,
+      type: parent ? 'new_reply' : 'new_comment',
+    });
     await requirePost(postId);
+    if (parentId) await requireComment(parentId);
   } catch (error) {
-    await Comment.deleteOne({ _id: comment._id });
+    await removeTree(comment.id);
     throw error;
   }
   return comment;
 }
 
 // Assignment 2 - Question 7: Get Post Comments
-export async function listComments(viewer: string, postId: string) {
+// Question 4 - Read one level at a time
+export async function listComments(viewer: string, postId: string, parent: string | null = null, skip = 0, limit = 0) {
   await getPost(viewer, postId);
-  return Comment.find({ post: postId }).sort({ createdAt: 1, _id: 1 });
+  return Comment.find({ post: postId, parent, ...active }).sort({ createdAt: 1, _id: 1 }).skip(skip).limit(limit);
 }
 
 // Assignment 2 - Question 8: Get Single Comment
@@ -36,12 +49,13 @@ export async function getComment(viewer: string, commentId: string) {
 }
 
 // Assignment 2 - Question 9: Update Comment
+// Question 4 - Author-only content update
 export async function updateComment(author: string, commentId: string, content: string) {
   const comment = await requireComment(commentId);
   if (comment.author.toString() !== author) throw new AppError(403, 'Only the comment author can update this comment');
   await requirePost(comment.post.toString());
   const updated = await Comment.findOneAndUpdate(
-    { _id: commentId, author }, { $set: { content } }, { returnDocument: 'after', runValidators: true },
+    { _id: commentId, author, ...active }, { $set: { content } }, { returnDocument: 'after', runValidators: true },
   );
   if (!updated) throw new AppError(404, 'Comment not found');
   return updated;
@@ -49,11 +63,26 @@ export async function updateComment(author: string, commentId: string, content: 
 
 // Assignment 2 - Question 10: Delete Comment
 export async function deleteComment(viewer: string, commentId: string) {
-  const comment = await requireComment(commentId);
+  const comment = await requireComment(commentId, true);
   const post = await requirePost(comment.post.toString());
   if (comment.author.toString() !== viewer && post.author.toString() !== viewer) {
     throw new AppError(403, 'Only the comment author or post owner can delete this comment');
   }
-  const result = await Comment.deleteOne({ _id: commentId });
-  if (!result.deletedCount) throw new AppError(404, 'Comment not found');
+  await removeTree(commentId);
+}
+
+// Question 4 - Block new replies and keep the root available for retries
+async function removeTree(root: string) {
+  let ids = [root];
+  const levels: string[][] = [];
+  while (ids.length) {
+    levels.push(ids);
+    await Comment.updateMany({ _id: { $in: ids } }, { deleting: true });
+    ids = (await Comment.find({ parent: { $in: ids } }).select('_id')).map(c => c.id);
+  }
+  for (const level of levels.reverse()) {
+    // Question 5 - Remove related notifications at every depth
+    await Notification.deleteMany({ target_id: { $in: level }, type: { $in: ['new_comment', 'new_reply'] } });
+    await Comment.deleteMany({ _id: { $in: level } });
+  }
 }

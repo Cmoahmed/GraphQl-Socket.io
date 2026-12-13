@@ -8,9 +8,9 @@ import { Session, User } from '../models/index.js';
 declare global {
   namespace Express { interface Request { auth: { userId: string; sessionId: string } } }
 }
-export const authenticate: RequestHandler = async (req, _res, next) => {
+// Question 1 - Shared session verification for all transports
+export async function verifyAccess(header?: string) {
   try {
-    const header = req.headers.authorization;
     if (!header?.startsWith('Bearer ')) throw new Error();
     const payload = jwt.verify(header.slice(7), config.JWT_SECRET, { algorithms: ['HS256'], issuer: 'social-app', audience: 'social-app-api' });
     if (typeof payload === 'string' || typeof payload.sub !== 'string' || typeof payload.sid !== 'string' ||
@@ -20,7 +20,10 @@ export const authenticate: RequestHandler = async (req, _res, next) => {
       User.findById(payload.sub).select('+authVersion'),
     ]);
     if (!session || !user || user.authVersion !== payload.ver) throw new Error();
-    req.auth = { userId: payload.sub, sessionId: payload.sid };
-    next();
-  } catch { next(new AppError(401, 'Authentication required')); }
+    return { userId: payload.sub, sessionId: payload.sid, expiresAt: payload.exp };
+  } catch { throw new AppError(401, 'Authentication required'); }
+}
+export const authenticate: RequestHandler = async (req, _res, next) => {
+  req.auth = await verifyAccess(req.headers.authorization);
+  next();
 };

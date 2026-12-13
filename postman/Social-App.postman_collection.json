@@ -1,0 +1,2423 @@
+{
+  "info": {
+    "name": "Social App - GraphQL and Chat",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "00 - Setup And Authentication",
+      "item": [
+        {
+          "name": "Register A",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/auth/register",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"sociala{{runId}}\",\n  \"email\": \"sociala{{runId}}@example.test\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.environment.set(\"runId\", String(Date.now()));",
+                  "pm.environment.set(\"password\", pm.variables.replaceIn(\"{{$guid}}\"));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Register A\", function () {",
+                  "  pm.response.to.have.status(201);",
+                  "  const result = pm.response.json(), d = result.data;",
+                  "  pm.expect(d.id).to.have.length(24);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Register B",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/auth/register",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"socialb{{runId}}\",\n  \"email\": \"socialb{{runId}}@example.test\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Register B\", function () {",
+                  "  pm.response.to.have.status(201);",
+                  "  const result = pm.response.json(), d = result.data;",
+                  "  pm.expect(d.id).to.have.length(24);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Register C",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/auth/register",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"socialc{{runId}}\",\n  \"email\": \"socialc{{runId}}@example.test\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Register C\", function () {",
+                  "  pm.response.to.have.status(201);",
+                  "  const result = pm.response.json(), d = result.data;",
+                  "  pm.expect(d.id).to.have.length(24);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Verify A",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/auth/verify-email",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"credential\": \"{{credentialA}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Verify A\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const result = pm.response.json(), d = result.data;",
+                  "  pm.expect(d.message).to.eql(\"Email verified\");",
+                  "  pm.environment.unset(\"credentialA\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login A",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/auth/login",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"sociala{{runId}}@example.test\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Login A\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const result = pm.response.json(), d = result.data;",
+                  "  pm.expect(d.accessToken).to.be.a(\"string\");",
+                  "  pm.environment.set(\"tokenA\",d.accessToken);",
+                  "  pm.environment.set(\"userAId\",d.userId);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Verify B",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/auth/verify-email",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"credential\": \"{{credentialB}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Verify B\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const result = pm.response.json(), d = result.data;",
+                  "  pm.expect(d.message).to.eql(\"Email verified\");",
+                  "  pm.environment.unset(\"credentialB\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login B",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/auth/login",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"socialb{{runId}}@example.test\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Login B\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const result = pm.response.json(), d = result.data;",
+                  "  pm.expect(d.accessToken).to.be.a(\"string\");",
+                  "  pm.environment.set(\"tokenB\",d.accessToken);",
+                  "  pm.environment.set(\"userBId\",d.userId);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Verify C",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/auth/verify-email",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"credential\": \"{{credentialC}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Verify C\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const result = pm.response.json(), d = result.data;",
+                  "  pm.expect(d.message).to.eql(\"Email verified\");",
+                  "  pm.environment.unset(\"credentialC\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login C",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/auth/login",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"socialc{{runId}}@example.test\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Login C\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const result = pm.response.json(), d = result.data;",
+                  "  pm.expect(d.accessToken).to.be.a(\"string\");",
+                  "  pm.environment.set(\"tokenC\",d.accessToken);",
+                  "  pm.environment.set(\"userCId\",d.userId);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "01 - GraphQL And Application Integration",
+      "item": [
+        {
+          "name": "REST health",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/health",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"REST health\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const result = pm.response.json(), d = result.data;",
+                  "  pm.expect(d.status).to.eql(\"ok\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "My profile",
+          "request": {
+            "method": "POST",
+            "url": "{{graphqlUrl}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenA}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"{me{id username email}}\",\n  \"variables\": {}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"My profile\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const result = pm.response.json(), d = result.data;",
+                  "  pm.expect(result.errors).to.be.undefined;",
+                  "  pm.expect(d.me).to.exist;",
+                  "  pm.expect(d.me.id).to.eql(pm.environment.get(\"userAId\"));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "02 - GraphQL Queries And Mutations",
+      "item": [
+        {
+          "name": "Public profile",
+          "request": {
+            "method": "POST",
+            "url": "{{graphqlUrl}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenB}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"{profile(userId:\\\"{{userAId}}\\\"){username email}}\",\n  \"variables\": {}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Public profile\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const result = pm.response.json(), d = result.data;",
+                  "  pm.expect(result.errors).to.be.undefined;",
+                  "  pm.expect(d.profile).to.exist;",
+                  "  pm.expect(d.profile.email).to.be.null;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update profile",
+          "request": {
+            "method": "POST",
+            "url": "{{graphqlUrl}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenA}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"mutation{updateProfile(input:{bio:\\\"Photography student\\\"}){bio}}\",\n  \"variables\": {}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Update profile\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const result = pm.response.json(), d = result.data;",
+                  "  pm.expect(result.errors).to.be.undefined;",
+                  "  pm.expect(d.updateProfile).to.exist;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create postId",
+          "request": {
+            "method": "POST",
+            "url": "{{graphqlUrl}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenA}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"mutation{createPost(content:\\\"Cairo at sunset - postId\\\"){id author{id}}}\",\n  \"variables\": {}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Create postId\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const result = pm.response.json(), d = result.data;",
+                  "  pm.expect(result.errors).to.be.undefined;",
+                  "  pm.expect(d.createPost).to.exist;",
+                  "  pm.expect(d.createPost.id).to.have.length(24);",
+                  "  pm.environment.set(\"postId\",d.createPost.id);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create otherId",
+          "request": {
+            "method": "POST",
+            "url": "{{graphqlUrl}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenA}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"mutation{createPost(content:\\\"Cairo at sunset - otherId\\\"){id author{id}}}\",\n  \"variables\": {}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Create otherId\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const result = pm.response.json(), d = result.data;",
+                  "  pm.expect(result.errors).to.be.undefined;",
+                  "  pm.expect(d.createPost).to.exist;",
+                  "  pm.expect(d.createPost.id).to.have.length(24);",
+                  "  pm.environment.set(\"otherId\",d.createPost.id);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update post",
+          "request": {
+            "method": "POST",
+            "url": "{{graphqlUrl}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenA}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"mutation{updatePost(postId:\\\"{{postId}}\\\",content:\\\"Cairo at sunset\\\"){id content}}\",\n  \"variables\": {}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Update post\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const result = pm.response.json(), d = result.data;",
+                  "  pm.expect(result.errors).to.be.undefined;",
+                  "  pm.expect(d.updatePost).to.exist;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Read post",
+          "request": {
+            "method": "POST",
+            "url": "{{graphqlUrl}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenB}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"{post(postId:\\\"{{postId}}\\\"){id content author{username} reactions{type count}}}\",\n  \"variables\": {}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Read post\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const result = pm.response.json(), d = result.data;",
+                  "  pm.expect(result.errors).to.be.undefined;",
+                  "  pm.expect(d.post).to.exist;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "03 - Chat History",
+      "item": [
+        {
+          "name": "Chat A with B",
+          "request": {
+            "method": "POST",
+            "url": "{{graphqlUrl}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenA}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"{messages(userId:\\\"{{userBId}}\\\",page:1,limit:20){id content sender{id} receiver{id} createdAt}}\",\n  \"variables\": {}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Chat A with B\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const result = pm.response.json(), d = result.data;",
+                  "  pm.expect(result.errors).to.be.undefined;",
+                  "  pm.expect(d.messages).to.exist;",
+                  "  if (d.messages.length) pm.environment.set(\"messageId\", d.messages[0].id);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "C cannot read A-B",
+          "request": {
+            "method": "POST",
+            "url": "{{graphqlUrl}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenC}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"{messages(userId:\\\"{{userAId}}\\\"){id}}\",\n  \"variables\": {}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"C cannot read A-B\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const result = pm.response.json(), d = result.data;",
+                  "  pm.expect(result.errors).to.be.undefined;",
+                  "  pm.expect(d.messages).to.exist;",
+                  "  pm.expect(d.messages).to.be.empty;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "04 - Comments And Replies",
+      "item": [
+        {
+          "name": "B comments",
+          "request": {
+            "method": "POST",
+            "url": "{{graphqlUrl}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenB}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"mutation{createComment(postId:\\\"{{postId}}\\\",content:\\\"Where was this?\\\"){id parentId}}\",\n  \"variables\": {}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"B comments\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const result = pm.response.json(), d = result.data;",
+                  "  pm.expect(result.errors).to.be.undefined;",
+                  "  pm.expect(d.createComment).to.exist;",
+                  "  pm.expect(d.createComment.id).to.have.length(24);",
+                  "  pm.environment.set(\"commentId\",d.createComment.id);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "A replies",
+          "request": {
+            "method": "POST",
+            "url": "{{graphqlUrl}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenA}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"mutation{createReply(postId:\\\"{{postId}}\\\",parentId:\\\"{{commentId}}\\\",content:\\\"Zamalek\\\"){id parentId}}\",\n  \"variables\": {}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"A replies\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const result = pm.response.json(), d = result.data;",
+                  "  pm.expect(result.errors).to.be.undefined;",
+                  "  pm.expect(d.createReply).to.exist;",
+                  "  pm.expect(d.createReply.id).to.have.length(24);",
+                  "  pm.environment.set(\"replyId\",d.createReply.id);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "B replies again",
+          "request": {
+            "method": "POST",
+            "url": "{{graphqlUrl}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenB}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"mutation{createReply(postId:\\\"{{postId}}\\\",parentId:\\\"{{replyId}}\\\",content:\\\"Thanks!\\\"){id}}\",\n  \"variables\": {}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"B replies again\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const result = pm.response.json(), d = result.data;",
+                  "  pm.expect(result.errors).to.be.undefined;",
+                  "  pm.expect(d.createReply).to.exist;",
+                  "  pm.expect(d.createReply.id).to.have.length(24);",
+                  "  pm.environment.set(\"nestedReplyId\",d.createReply.id);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Main comments",
+          "request": {
+            "method": "POST",
+            "url": "{{graphqlUrl}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenA}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"{comments(postId:\\\"{{postId}}\\\"){id parentId author{username} replies{id}}}\",\n  \"variables\": {}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Main comments\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const result = pm.response.json(), d = result.data;",
+                  "  pm.expect(result.errors).to.be.undefined;",
+                  "  pm.expect(d.comments).to.exist;",
+                  "  pm.expect(d.comments[0].parentId).to.be.null;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Direct replies",
+          "request": {
+            "method": "POST",
+            "url": "{{graphqlUrl}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenB}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"{replies(parentId:\\\"{{commentId}}\\\"){id content}}\",\n  \"variables\": {}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Direct replies\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const result = pm.response.json(), d = result.data;",
+                  "  pm.expect(result.errors).to.be.undefined;",
+                  "  pm.expect(d.replies).to.exist;",
+                  "  pm.expect(d.replies[0].id).to.eql(pm.environment.get(\"replyId\"));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Edit commentId",
+          "request": {
+            "method": "POST",
+            "url": "{{graphqlUrl}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenB}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"mutation{updateComment(commentId:\\\"{{commentId}}\\\",content:\\\"Edited\\\"){content}}\",\n  \"variables\": {}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Edit commentId\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const result = pm.response.json(), d = result.data;",
+                  "  pm.expect(result.errors).to.be.undefined;",
+                  "  pm.expect(d.updateComment).to.exist;",
+                  "  pm.expect(d.updateComment.content).to.eql(\"Edited\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Edit replyId",
+          "request": {
+            "method": "POST",
+            "url": "{{graphqlUrl}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenA}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"mutation{updateComment(commentId:\\\"{{replyId}}\\\",content:\\\"Edited\\\"){content}}\",\n  \"variables\": {}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Edit replyId\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const result = pm.response.json(), d = result.data;",
+                  "  pm.expect(result.errors).to.be.undefined;",
+                  "  pm.expect(d.updateComment).to.exist;",
+                  "  pm.expect(d.updateComment.content).to.eql(\"Edited\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Post owner cannot edit",
+          "request": {
+            "method": "POST",
+            "url": "{{graphqlUrl}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenA}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"mutation{updateComment(commentId:\\\"{{commentId}}\\\",content:\\\"No\\\"){id}}\",\n  \"variables\": {}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Post owner cannot edit\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const result = pm.response.json(), d = result.data;",
+                  "  pm.expect(result.errors[0].extensions.code).to.eql(\"FORBIDDEN\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "C cannot delete",
+          "request": {
+            "method": "POST",
+            "url": "{{graphqlUrl}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenC}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"mutation{deleteComment(commentId:\\\"{{commentId}}\\\")}\",\n  \"variables\": {}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"C cannot delete\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const result = pm.response.json(), d = result.data;",
+                  "  pm.expect(result.errors[0].extensions.code).to.eql(\"FORBIDDEN\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "B removes tree",
+          "request": {
+            "method": "POST",
+            "url": "{{graphqlUrl}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenB}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"mutation{deleteComment(commentId:\\\"{{commentId}}\\\")}\",\n  \"variables\": {}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"B removes tree\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const result = pm.response.json(), d = result.data;",
+                  "  pm.expect(result.errors).to.be.undefined;",
+                  "  pm.expect(d.deleteComment).to.exist;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Empty roots",
+          "request": {
+            "method": "POST",
+            "url": "{{graphqlUrl}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenA}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"{comments(postId:\\\"{{postId}}\\\"){id}}\",\n  \"variables\": {}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Empty roots\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const result = pm.response.json(), d = result.data;",
+                  "  pm.expect(result.errors).to.be.undefined;",
+                  "  pm.expect(d.comments).to.exist;",
+                  "  pm.expect(d.comments).to.be.empty;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "05 - Notifications",
+      "item": [
+        {
+          "name": "B comments",
+          "request": {
+            "method": "POST",
+            "url": "{{graphqlUrl}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenB}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"mutation{createComment(postId:\\\"{{postId}}\\\",content:\\\"Where was this?\\\"){id parentId}}\",\n  \"variables\": {}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"B comments\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const result = pm.response.json(), d = result.data;",
+                  "  pm.expect(result.errors).to.be.undefined;",
+                  "  pm.expect(d.createComment).to.exist;",
+                  "  pm.expect(d.createComment.id).to.have.length(24);",
+                  "  pm.environment.set(\"commentId\",d.createComment.id);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "A replies",
+          "request": {
+            "method": "POST",
+            "url": "{{graphqlUrl}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenA}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"mutation{createReply(postId:\\\"{{postId}}\\\",parentId:\\\"{{commentId}}\\\",content:\\\"Zamalek\\\"){id parentId}}\",\n  \"variables\": {}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"A replies\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const result = pm.response.json(), d = result.data;",
+                  "  pm.expect(result.errors).to.be.undefined;",
+                  "  pm.expect(d.createReply).to.exist;",
+                  "  pm.expect(d.createReply.id).to.have.length(24);",
+                  "  pm.environment.set(\"replyId\",d.createReply.id);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "B replies again",
+          "request": {
+            "method": "POST",
+            "url": "{{graphqlUrl}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenB}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"mutation{createReply(postId:\\\"{{postId}}\\\",parentId:\\\"{{replyId}}\\\",content:\\\"Thanks!\\\"){id}}\",\n  \"variables\": {}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"B replies again\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const result = pm.response.json(), d = result.data;",
+                  "  pm.expect(result.errors).to.be.undefined;",
+                  "  pm.expect(d.createReply).to.exist;",
+                  "  pm.expect(d.createReply.id).to.have.length(24);",
+                  "  pm.environment.set(\"nestedReplyId\",d.createReply.id);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "A inbox",
+          "request": {
+            "method": "POST",
+            "url": "{{graphqlUrl}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenA}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"{notifications{id targetId type isSeen sender{username} postId} unseenCount}\",\n  \"variables\": {}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"A inbox\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const result = pm.response.json(), d = result.data;",
+                  "  pm.expect(result.errors).to.be.undefined;",
+                  "  pm.expect(d.notifications).to.exist;",
+                  "  pm.expect(d.unseenCount).to.eql(2);",
+                  "  pm.environment.set(\"notificationId\",d.notifications[0].id);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "B inbox",
+          "request": {
+            "method": "POST",
+            "url": "{{graphqlUrl}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenB}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"{notifications{id type} unseenCount}\",\n  \"variables\": {}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"B inbox\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const result = pm.response.json(), d = result.data;",
+                  "  pm.expect(result.errors).to.be.undefined;",
+                  "  pm.expect(d.notifications).to.exist;",
+                  "  pm.expect(d.notifications[0].type).to.eql(\"new_reply\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "C cannot mark",
+          "request": {
+            "method": "POST",
+            "url": "{{graphqlUrl}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenC}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"mutation{markSeen(notificationId:\\\"{{notificationId}}\\\"){id}}\",\n  \"variables\": {}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"C cannot mark\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const result = pm.response.json(), d = result.data;",
+                  "  pm.expect(result.errors[0].extensions.code).to.eql(\"NOT_FOUND\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "C cannot remove",
+          "request": {
+            "method": "POST",
+            "url": "{{graphqlUrl}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenC}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"mutation{deleteNotification(notificationId:\\\"{{notificationId}}\\\")}\",\n  \"variables\": {}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"C cannot remove\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const result = pm.response.json(), d = result.data;",
+                  "  pm.expect(result.errors[0].extensions.code).to.eql(\"NOT_FOUND\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Mark one",
+          "request": {
+            "method": "POST",
+            "url": "{{graphqlUrl}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenA}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"mutation{markSeen(notificationId:\\\"{{notificationId}}\\\"){isSeen}}\",\n  \"variables\": {}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mark one\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const result = pm.response.json(), d = result.data;",
+                  "  pm.expect(result.errors).to.be.undefined;",
+                  "  pm.expect(d.markSeen).to.exist;",
+                  "  pm.expect(d.markSeen.isSeen).to.be.true;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Mark all",
+          "request": {
+            "method": "POST",
+            "url": "{{graphqlUrl}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenA}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"mutation{markAllSeen}\",\n  \"variables\": {}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mark all\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const result = pm.response.json(), d = result.data;",
+                  "  pm.expect(result.errors).to.be.undefined;",
+                  "  pm.expect(d.markAllSeen).to.exist;",
+                  "  pm.expect(d.markAllSeen).to.eql(1);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "None unseen",
+          "request": {
+            "method": "POST",
+            "url": "{{graphqlUrl}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenA}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"{unseenCount}\",\n  \"variables\": {}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"None unseen\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const result = pm.response.json(), d = result.data;",
+                  "  pm.expect(result.errors).to.be.undefined;",
+                  "  pm.expect(d.unseenCount).to.exist;",
+                  "  pm.expect(d.unseenCount).to.eql(0);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete one",
+          "request": {
+            "method": "POST",
+            "url": "{{graphqlUrl}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenA}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"mutation{deleteNotification(notificationId:\\\"{{notificationId}}\\\")}\",\n  \"variables\": {}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Delete one\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const result = pm.response.json(), d = result.data;",
+                  "  pm.expect(result.errors).to.be.undefined;",
+                  "  pm.expect(d.deleteNotification).to.exist;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Owner removes tree",
+          "request": {
+            "method": "POST",
+            "url": "{{graphqlUrl}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenA}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"mutation{deleteComment(commentId:\\\"{{commentId}}\\\")}\",\n  \"variables\": {}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Owner removes tree\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const result = pm.response.json(), d = result.data;",
+                  "  pm.expect(result.errors).to.be.undefined;",
+                  "  pm.expect(d.deleteComment).to.exist;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cleanup A",
+          "request": {
+            "method": "POST",
+            "url": "{{graphqlUrl}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenA}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"{notifications{id}}\",\n  \"variables\": {}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Cleanup A\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const result = pm.response.json(), d = result.data;",
+                  "  pm.expect(result.errors).to.be.undefined;",
+                  "  pm.expect(d.notifications).to.exist;",
+                  "  pm.expect(d.notifications).to.be.empty;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cleanup B",
+          "request": {
+            "method": "POST",
+            "url": "{{graphqlUrl}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenB}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"{notifications{id}}\",\n  \"variables\": {}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Cleanup B\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const result = pm.response.json(), d = result.data;",
+                  "  pm.expect(result.errors).to.be.undefined;",
+                  "  pm.expect(d.notifications).to.exist;",
+                  "  pm.expect(d.notifications).to.be.empty;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "06 - Reactions And Timeline",
+      "item": [
+        {
+          "name": "React LIKE",
+          "request": {
+            "method": "POST",
+            "url": "{{graphqlUrl}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenB}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"mutation{react(postId:\\\"{{postId}}\\\",type:LIKE){type count mine}}\",\n  \"variables\": {}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"React LIKE\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const result = pm.response.json(), d = result.data;",
+                  "  pm.expect(result.errors).to.be.undefined;",
+                  "  pm.expect(d.react).to.exist;",
+                  "  pm.expect(d.react).to.eql([{type:\"LIKE\",count:1,mine:true}]);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "React LOVE",
+          "request": {
+            "method": "POST",
+            "url": "{{graphqlUrl}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenB}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"mutation{react(postId:\\\"{{postId}}\\\",type:LOVE){type count mine}}\",\n  \"variables\": {}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"React LOVE\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const result = pm.response.json(), d = result.data;",
+                  "  pm.expect(result.errors).to.be.undefined;",
+                  "  pm.expect(d.react).to.exist;",
+                  "  pm.expect(d.react).to.eql([{type:\"LOVE\",count:1,mine:true}]);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Timeline",
+          "request": {
+            "method": "POST",
+            "url": "{{graphqlUrl}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenA}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"{timeline(page:1,limit:20){id author{id} reactions{type count}}}\",\n  \"variables\": {}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Timeline\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const result = pm.response.json(), d = result.data;",
+                  "  pm.expect(result.errors).to.be.undefined;",
+                  "  pm.expect(d.timeline).to.exist;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Remove reaction",
+          "request": {
+            "method": "POST",
+            "url": "{{graphqlUrl}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenB}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"mutation{removeReaction(postId:\\\"{{postId}}\\\"){count}}\",\n  \"variables\": {}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Remove reaction\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const result = pm.response.json(), d = result.data;",
+                  "  pm.expect(result.errors).to.be.undefined;",
+                  "  pm.expect(d.removeReaction).to.exist;",
+                  "  pm.expect(d.removeReaction).to.be.empty;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "07 - Authentication And Authorization Tests",
+      "item": [
+        {
+          "name": "No token",
+          "request": {
+            "method": "POST",
+            "url": "{{graphqlUrl}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"{me{id}}\",\n  \"variables\": {}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"No token\", function () {",
+                  "  pm.response.to.have.status(401);",
+                  "  const result = pm.response.json(), d = result.data;",
+                  "  pm.expect(result.errors[0].extensions.code).to.eql(\"UNAUTHENTICATED\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Invalid token",
+          "request": {
+            "method": "POST",
+            "url": "{{graphqlUrl}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer invalid"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"{me{id}}\",\n  \"variables\": {}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Invalid token\", function () {",
+                  "  pm.response.to.have.status(401);",
+                  "  const result = pm.response.json(), d = result.data;",
+                  "  pm.expect(result.errors[0].extensions.code).to.eql(\"UNAUTHENTICATED\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "C cannot delete post",
+          "request": {
+            "method": "POST",
+            "url": "{{graphqlUrl}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenC}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"mutation{deletePost(postId:\\\"{{postId}}\\\")}\",\n  \"variables\": {}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"C cannot delete post\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const result = pm.response.json(), d = result.data;",
+                  "  pm.expect(result.errors[0].extensions.code).to.eql(\"FORBIDDEN\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "08 - Validation And Error Tests",
+      "item": [
+        {
+          "name": "Invalid ID",
+          "request": {
+            "method": "POST",
+            "url": "{{graphqlUrl}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenA}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"{post(postId:\\\"no\\\"){id}}\",\n  \"variables\": {}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Invalid ID\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const result = pm.response.json(), d = result.data;",
+                  "  pm.expect(result.errors[0].extensions.code).to.eql(\"BAD_USER_INPUT\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Missing post",
+          "request": {
+            "method": "POST",
+            "url": "{{graphqlUrl}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenA}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"{post(postId:\\\"000000000000000000000000\\\"){id}}\",\n  \"variables\": {}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Missing post\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const result = pm.response.json(), d = result.data;",
+                  "  pm.expect(result.errors[0].extensions.code).to.eql(\"NOT_FOUND\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Empty comment",
+          "request": {
+            "method": "POST",
+            "url": "{{graphqlUrl}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenA}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"mutation{createComment(postId:\\\"{{postId}}\\\",content:\\\" \\\"){id}}\",\n  \"variables\": {}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Empty comment\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const result = pm.response.json(), d = result.data;",
+                  "  pm.expect(result.errors[0].extensions.code).to.eql(\"BAD_USER_INPUT\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Limit",
+          "request": {
+            "method": "POST",
+            "url": "{{graphqlUrl}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenA}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"{timeline(limit:51){id}}\",\n  \"variables\": {}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Limit\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const result = pm.response.json(), d = result.data;",
+                  "  pm.expect(result.errors[0].extensions.code).to.eql(\"BAD_USER_INPUT\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete otherId",
+          "request": {
+            "method": "POST",
+            "url": "{{graphqlUrl}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenA}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"mutation{deletePost(postId:\\\"{{otherId}}\\\")}\",\n  \"variables\": {}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Delete otherId\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const result = pm.response.json(), d = result.data;",
+                  "  pm.expect(result.errors).to.be.undefined;",
+                  "  pm.expect(d.deletePost).to.exist;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete postId",
+          "request": {
+            "method": "POST",
+            "url": "{{graphqlUrl}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenA}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"mutation{deletePost(postId:\\\"{{postId}}\\\")}\",\n  \"variables\": {}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Delete postId\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const result = pm.response.json(), d = result.data;",
+                  "  pm.expect(result.errors).to.be.undefined;",
+                  "  pm.expect(d.deletePost).to.exist;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,4 +1,5 @@
 import express from 'express';
+import { graph } from './graphql/http.js';
 import helmet from 'helmet';
 import cookieParser from 'cookie-parser';
 import { rateLimit } from 'express-rate-limit';
@@ -33,6 +34,8 @@ export function createApp(mailer: Mailer = new SmtpMailer(), storage = createSto
   app.use('/api/feed', limit(500), feedRoutes);
   app.use('/api/assets', limit(100), assetRoutes(storage));
   app.use('/api/comments', limit(500), commentRoutes());
+  // Question 1 - GraphQL alongside REST
+  app.post('/graphql', limit(500), graph);
   app.use(notFound); app.use(errorHandler);
   return app;
 }

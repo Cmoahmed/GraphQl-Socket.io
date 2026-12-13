@@ -3,6 +3,7 @@ import { Types } from 'mongoose';
 import { Follow, FollowStatus, User, Visibility } from '../../models/index.js';
 import { Post } from '../../models/post.js';
 import { Comment } from '../../models/comment.js';
+import { Notification } from '../../models/notification.js';
 import { canView, requireUser } from '../users/service.js';
 
 const active = { deleting: { $ne: true } };
@@ -76,6 +77,8 @@ export async function deletePost(author: string, postId: string) {
 
   // Keep the post hidden and let the owner retry if either deletion fails.
   try {
+    // Question 5 - Clean up notifications before removing post comments
+    await Notification.deleteMany({ post: postId });
     await Comment.deleteMany({ post: postId });
     await Post.deleteOne({ _id: postId, author, deleting: true });
   } catch {
